@@ -1,0 +1,249 @@
+# ===============================================
+# .gitignore - Smart House Project
+# ===============================================
+# Fichier de configuration Git pour ignorer les fichiers
+# temporaires, de build et sensibles du projet Smart House
+#
+# @author Goaichi Mouad
+# @github https://github.com/Mouad2027
+# ===============================================
+
+# ===============================================
+# IDE et Éditeurs
+# ===============================================
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Eclipse
+.classpath
+.project
+.settings/
+bin/
+
+# Visual Studio Code
+.vscode/
+*.code-workspace
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# ===============================================
+# Java / Maven / Spring Boot
+# ===============================================
+# Compiled class files
+*.class
+
+# Package Files
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Spring Boot
+/build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# ===============================================
+# Node.js / Angular / React / Frontend
+# ===============================================
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Build output
+dist/
+dist-ssr/
+build/
+*.local
+
+# Testing
+coverage/
+.nyc_output/
+lib-cov/
+
+# Cache
+.npm/
+.eslintcache
+.node_repl_history
+.cache/
+.parcel-cache/
+
+# Angular specific
+/.angular/
+.angular/cache/
+
+# ===============================================
+# Docker
+# ===============================================
+# Docker volumes (commenté car généralement géré par docker-compose)
+# volumes/
+
+# Docker logs
+docker-compose.override.yml
+.env.local
+.env.*.local
+
+# ===============================================
+# Base de Données
+# ===============================================
+# MySQL data folders (si montés localement)
+mysql-data/
+/data/
+
+# Fichiers de backup de base de données
+*.sql
+*.dump
+*.backup
+
+# ===============================================
+# Logs
+# ===============================================
+# Logs des applications
+*.log
+logs/
+log/
+*.log.*
+
+# ===============================================
+# Système d'Exploitation
+# ===============================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ===============================================
+# Fichiers Temporaires et Cache
+# ===============================================
+# Fichiers temporaires
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.#*
+
+# Fichiers de sauvegarde
+*.bak
+*.backup
+*.old
+*.orig
+
+# ===============================================
+# Environnement et Configuration Sensible
+# ===============================================
+# Fichiers de configuration locaux
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Secrets et clés
+*.pem
+*.key
+*.cert
+secrets/
+credentials/
+
+# ===============================================
+# Documentation et Médias
+# ===============================================
+# Documentation générée (si vous utilisez JavaDoc, etc.)
+/docs/api/
+/docs/javadoc/
+
+# Grandes captures d'écran ou vidéos temporaires
+# (décommentez si nécessaire)
+# *.mp4
+# *.mov
+# *.avi
+
+# ===============================================
+# Divers
+# ===============================================
+# Archives
+*.7z
+*.dmg
+*.gz
+*.iso
+*.tar
+*.tgz
+*.bz2
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Executables
+*.exe
+*.out
+*.app
+
+# ===============================================
+# Fin du fichier .gitignore
+# ===============================================

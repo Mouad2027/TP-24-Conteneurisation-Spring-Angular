@@ -1,0 +1,42 @@
+# ===============================================
+# Dockerfile - Frontend Smart House (Angular/React)
+# ===============================================
+# Build multi-stage pour optimiser la taille de l'image finale.
+# Stage 1 : Compilation de l'application avec Node.js
+# Stage 2 : Déploiement avec Nginx pour servir les fichiers statiques
+#
+# @author Goaichi Mouad
+# @github https://github.com/Mouad2027
+# @version 1.0
+# ===============================================
+
+# ===============================================
+# Stage 1: Build - Compilation avec Node.js
+# ===============================================
+# Utilise Node.js Alpine (version légère) pour compiler l'application frontend
+FROM node:14.15.0-alpine as builder
+
+# Définir le répertoire de travail dans le conteneur
+WORKDIR /app
+
+# Copier tous les fichiers du projet dans le conteneur
+COPY . .
+
+# Installer toutes les dépendances définies dans package.json
+RUN npm install
+
+# Compiler l'application pour la production
+# Crée les fichiers optimisés et minifiés dans le dossier dist/
+RUN npm run build
+
+# ===============================================
+# Stage 2: Production - Serveur Web Nginx
+# ===============================================
+# Utilise Nginx Alpine pour servir les fichiers statiques (HTML, CSS, JS)
+FROM nginx:alpine
+
+# Copier les fichiers compilés depuis le stage builder vers le dossier Nginx
+# Nginx sert automatiquement les fichiers depuis /usr/share/nginx/html
+COPY --from=builder /app/dist/smart-home /usr/share/nginx/html
+
+# Nginx écoute par défaut sur le port 80 (défini dans docker-compose.yml)

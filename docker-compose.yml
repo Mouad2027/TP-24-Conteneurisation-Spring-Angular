@@ -1,0 +1,113 @@
+# ===============================================
+# Docker Compose Configuration - Smart House Application
+# ===============================================
+# Ce fichier définit l'architecture multi-conteneurs de l'application Smart House
+# incluant le backend (Spring Boot), frontend (Angular/React), base de données MySQL
+# et l'interface d'administration phpMyAdmin.
+#
+# @author Goaichi Mouad
+# @github https://github.com/Mouad2027
+# @version 1.0
+# ===============================================
+
+version: '3'
+
+services:
+  # ===============================================
+  # Service MySQL - Base de données relationnelle
+  # ===============================================
+  # Conteneur MySQL pour stocker les données de l'application Smart House.
+  # Utilise un volume persistant pour garantir la sauvegarde des données.
+  mysql:
+    image: mysql:latest
+    container_name: smarthouse-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root           # Mot de passe du super-utilisateur MySQL
+      MYSQL_DATABASE: smart-house         # Nom de la base de données créée automatiquement
+    ports:
+      - "3306:3306"                        # Exposition du port MySQL (Host:Container)
+    volumes:
+      - mysql-data:/var/lib/mysql         # Volume persistant pour les données MySQL
+    networks:
+      - smarthouse-network                # Réseau partagé avec les autres services                # Réseau partagé avec les autres services
+
+  # ===============================================
+  # Service Backend - API REST Spring Boot
+  # ===============================================
+  # Application backend Java Spring Boot qui expose les API REST
+  # pour la gestion de la maison intelligente. Se connecte à MySQL
+  # et communique avec le frontend via HTTP.
+  backend:
+    build:
+      context: ./Smart_Home_back          # Chemin du contexte de build (contient Dockerfile)
+    container_name: smarthouse-backend
+    ports:
+      - "8085:8085"                        # Port d'écoute de l'API REST (Host:Container)
+    depends_on:
+      mysql:
+        condition: service_started        # Attend que MySQL soit démarré avant de lancer
+    environment:
+      # Configuration de la connexion à la base de données
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/smart-house
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    healthcheck:
+      # Vérification de santé du service via Spring Boot Actuator
+      test: [ "CMD", "curl", "-f", "http://localhost:8085/actuator/health" ]
+      interval: 30s                       # Intervalle entre chaque vérification
+      timeout: 10s                        # Timeout pour chaque test
+      retries: 5                          # Nombre de tentatives avant de marquer comme unhealthy
+    networks:
+      - smarthouse-network                # Réseau partagé avec les autres services
+    restart: on-failure                   # Redémarrage automatique en cas d'échec                   # Redémarrage automatique en cas d'échec
+
+  # ===============================================
+  # Service Frontend - Application Web Angular/React
+  # ===============================================
+  # Interface utilisateur web servie par Nginx. Communique avec le backend
+  # via des appels HTTP pour afficher et gérer les données de la maison intelligente.
+  frontend:
+    build:
+      context: ./smartHome-front          # Chemin du contexte de build (contient Dockerfile)
+    container_name: smarthouse-frontend
+    ports:
+      - "80:80"                            # Port HTTP du serveur web Nginx (Host:Container)
+    depends_on:
+      backend:
+        condition: service_started        # Attend que le backend soit démarré
+    networks:
+      - smarthouse-network                # Réseau partagé avec les autres services                # Réseau partagé avec les autres services
+
+  # ===============================================
+  # Service phpMyAdmin - Interface d'administration MySQL
+  # ===============================================
+  # Interface web pour gérer et visualiser la base de données MySQL.
+  # Utile pour le développement et le débogage.
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin         # Image officielle phpMyAdmin
+    container_name: smarthouse-phpmyadmin
+    environment:
+      PMA_HOST: mysql                     # Nom d'hôte du serveur MySQL
+      PMA_PORT: 3306                      # Port du serveur MySQL
+      MYSQL_ROOT_PASSWORD: root           # Mot de passe root pour l'authentification
+    ports:
+      - "8081:80"                          # Port d'accès à phpMyAdmin (Host:Container)
+    depends_on:
+      - mysql                             # Dépend du service MySQL
+    networks:
+      - smarthouse-network                # Réseau partagé avec les autres services
+
+# ===============================================
+# Configuration des Réseaux
+# ===============================================
+# Réseau bridge personnalisé pour isoler et connecter tous les services
+networks:
+  smarthouse-network:
+    driver: bridge                        # Driver de réseau bridge pour la communication inter-conteneurs
+
+# ===============================================
+# Configuration des Volumes
+# ===============================================
+# Volume persistant pour sauvegarder les données MySQL même après l'arrêt des conteneurs
+volumes:
+  mysql-data:                             # Volume nommé pour la persistance des données MySQL

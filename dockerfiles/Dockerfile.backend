@@ -1,0 +1,47 @@
+# ===============================================
+# Dockerfile - Backend Smart House (Spring Boot)
+# ===============================================
+# Build multi-stage pour optimiser la taille de l'image finale.
+# Stage 1 : Compilation de l'application avec Maven
+# Stage 2 : Création de l'image de production légère avec OpenJDK Alpine
+#
+# @author Goaichi Mouad
+# @github https://github.com/Mouad2027
+# @version 1.0
+# ===============================================
+
+# ===============================================
+# Stage 1: Build - Compilation avec Maven
+# ===============================================
+# Utilise une image Maven avec OpenJDK 17 pour compiler le projet
+FROM maven:3.8.4-openjdk-17 AS builder
+
+# Définir le répertoire de travail dans le conteneur
+WORKDIR /app
+
+# Copier les fichiers source et le fichier POM pour la compilation
+COPY ./src ./src
+COPY ./pom.xml .
+
+# Compiler le projet et créer le fichier JAR exécutable
+# La commande 'clean' supprime les builds précédents, 'package' crée le JAR
+RUN mvn clean package
+
+# ===============================================
+# Stage 2: Runtime - Image de production légère
+# ===============================================
+# Utilise OpenJDK Alpine pour une image finale minimale (environ 150 MB)
+FROM openjdk:17-jdk-alpine
+
+# Volume temporaire pour les fichiers temporaires de Spring Boot
+VOLUME /tmp
+
+# Argument pour spécifier le nom du fichier JAR
+ARG JAR_FILE=target/*.jar
+
+# Copier le JAR compilé depuis le stage builder
+COPY --from=builder /app/${JAR_FILE} app.jar
+
+# Point d'entrée de l'application : lance le JAR avec Java
+# L'application écoute sur le port 8085 (défini dans application.properties)
+ENTRYPOINT ["java","-jar","/app.jar"]
